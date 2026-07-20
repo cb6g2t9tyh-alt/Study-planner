@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15-Day Prof Prep Chart</title>
+<style>
+  :root{
+    --font-display:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+    --bg:#0F1319;
+    --bg-2:#12171F;
+    --surface:#1A2029;
+    --surface-2:#212936;
+    --border:#2A3240;
+    --border-soft:#232A36;
+    --text:#EDEFF3;
+    --text-muted:#8993A4;
+    --text-dim:#5C6577;
+
+    --pharma:#E8A33D;
+    --pharma-soft:rgba(232,163,61,.10);
+    --micro:#3FBFB5;
+    --micro-soft:rgba(63,191,181,.10);
+    --path:#DA6084;
+    --path-soft:rgba(218,96,132,.10);
+    --revision:#9C8CF5;
+    --revision-soft:rgba(156,140,245,.10);
+
+    --check:#5FCB8E;
+    --check-2:#3EA070;
+    --star:#F2C14E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #161C25 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  ::selection{ background:var(--revision); color:#0F1319; }
+
+  #app{ max-width:640px; margin:0 auto; padding:18px 16px 0; }
+
+  /* ---------- HEADER / CASE SHEET ---------- */
+  .topbar{
+    padding:14px 16px 18px;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:linear-gradient(160deg, var(--surface) 0%, var(--bg-2) 100%);
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--pharma), var(--micro), var(--path));
+  }
+  .chart-label{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.18em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:26px;
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  .title span{
+    background:linear-gradient(90deg, var(--pharma), var(--path));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .meta-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 14px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-muted);
+    padding-bottom:14px;
+    border-bottom:1px dashed var(--border);
+    margin-bottom:12px;
+  }
+  .meta-grid b{ color:var(--text); font-weight:500; }
+  .meta-grid .full{ grid-column:1 / -1; }
+
+  .overall-progress{ display:flex; align-items:center; gap:10px; }
+  .bar-track{ flex:1; height:8px; border-radius:5px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border);}
+  .bar-fill{ height:100%; width:0%; border-radius:5px; background:linear-gradient(90deg, var(--check-2), var(--check)); transition:width .5s ease; }
+  .overall-pct{ font-family:var(--font-mono); font-size:12px; color:var(--text); min-width:70px; text-align:right; }
+
+  .revision-progress{
+    margin-top:8px; font-family:var(--font-mono); font-size:10.5px; color:var(--revision);
+    display:flex; align-items:center; gap:6px;
+  }
+
+  /* ---------- PILL / BLISTER NAV ---------- */
+  .pill-nav-wrap{ margin:16px 0 8px; }
+  .pill-nav-label{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; color:var(--text-dim);
+    text-transform:uppercase; margin-bottom:8px; padding-left:2px;
+  }
+  .pill-strip{
+    display:flex; gap:10px; overflow-x:auto; padding:6px 2px 12px;
+    scrollbar-width:thin;
+  }
+  .pill-strip::-webkit-scrollbar{ height:5px; }
+  .pill-strip::-webkit-scrollbar-thumb{ background:var(--border); border-radius:4px; }
+
+  .day-pill-btn{
+    flex:0 0 auto;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    background:none; border:none; cursor:pointer; padding:2px;
+  }
+  .day-pill{
+    width:30px; height:52px;
+    border-radius:15px;
+    border:1.5px dashed var(--border);
+    background:var(--surface);
+    position:relative;
+    overflow:hidden;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .day-pill::after{
+    content:""; position:absolute; left:50%; top:50%; width:1px; height:100%;
+    background:var(--border-soft); transform:translate(-50%,-50%);
+  }
+  .day-pill-fill{
+    position:absolute; left:0; right:0; bottom:0; height:0%;
+    background:linear-gradient(180deg, var(--check), var(--check-2));
+    transition:height .4s ease;
+  }
+  .day-pill-num{
+    position:relative; z-index:2;
+    font-family:var(--font-mono); font-size:10px; font-weight:600;
+    color:var(--text-muted);
+  }
+  .day-pill-btn.active .day-pill{
+    border-color:var(--revision);
+    border-style:solid;
+    box-shadow:0 0 0 3px var(--revision-soft);
+  }
+  .day-pill-btn.active .day-pill-num{ color:var(--text); }
+  .day-pill-btn.done .day-pill{ border-color:var(--check-2); border-style:solid; }
+  .day-pill-btn.has-rev .day-pill-num::after{
+    content:"•"; color:var(--revision); margin-left:2px;
+  }
+
+  /* ---------- DAY CONTENT ---------- */
+  main{ margin-top:6px; }
+  .day{ padding-top:4px; }
+
+  .day-heading{
+    display:flex; align-items:center; gap:12px;
+    margin:14px 2px 14px;
+  }
+  .day-nav-btn{
+    width:30px; height:30px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text-muted); font-family:var(--font-mono); font-size:14px;
+    cursor:pointer; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .day-nav-btn:active{ background:var(--surface-2); }
+  .day-heading-text{ flex:1; min-width:0; }
+  .day-num-label{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:.14em;
+    color:var(--text-dim); text-transform:uppercase; margin-bottom:2px;
+  }
+  .day-system{
+    font-family:var(--font-display); font-weight:800; font-size:19px; line-height:1.2;
+  }
+  .day-progress-mini{
+    font-family:var(--font-mono); font-size:11px; color:var(--check);
+    white-space:nowrap;
+  }
+
+  /* ---------- REVISION BLOCK ---------- */
+  .revision-heading{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--revision); margin:4px 2px 10px; display:flex; align-items:center; gap:6px;
+  }
+  .section-divider{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--text-dim); margin:18px 2px 12px; padding-top:14px; border-top:1px dashed var(--border);
+  }
+  .recall-block{ padding:2px 14px 12px; border-top:1px dashed var(--border-soft); margin-top:2px;}
+  .recall-label{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; margin:10px 0 6px;}
+  .recall-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px;}
+  .recall-item{ font-size:12.5px; color:var(--text-muted); line-height:1.4; display:flex; justify-content:space-between; gap:8px;}
+  .recall-item .stars{ color:var(--star); font-family:var(--font-mono); font-size:10px; flex:0 0 auto; }
+
+  /* ---------- SUBJECT CARDS ---------- */
+  .card{
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:var(--surface);
+    margin-bottom:12px;
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .card-icon{
+    width:30px; height:30px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+  }
+  .card-icon svg{ width:17px; height:17px; }
+  .card-titles{ flex:1; min-width:0; }
+  .card-title{ font-family:var(--font-display); font-weight:700; font-size:14.5px; }
+  .card-sub{ font-family:var(--font-body); font-size:11px; color:var(--text-muted); margin-top:1px; }
+  .card-count{
+    font-family:var(--font-mono); font-size:11px; color:var(--text-muted);
+    flex:0 0 auto;
+  }
+
+  .card-pharma .card-icon{ background:var(--pharma-soft); color:var(--pharma); }
+  .card-micro .card-icon{ background:var(--micro-soft); color:var(--micro); }
+  .card-path .card-icon{ background:var(--path-soft); color:var(--path); }
+  .card-revision .card-icon{ background:var(--revision-soft); color:var(--revision); }
+
+  .card-pharma{ border-top:2px solid var(--pharma); }
+  .card-micro{ border-top:2px solid var(--micro); }
+  .card-path{ border-top:2px solid var(--path); }
+  .card-revision{ border-top:2px solid var(--revision); }
+
+  .items{ list-style:none; margin:0; padding:6px 6px 8px; }
+  .item{ border-radius:10px; }
+  .item label{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:9px 8px;
+    cursor:pointer;
+    border-radius:10px;
+  }
+  .item label:active{ background:var(--surface-2); }
+
+  .item input[type="checkbox"]{ position:absolute; opacity:0; width:1px; height:1px; }
+  .box{
+    flex:0 0 auto;
+    width:19px; height:19px; margin-top:1px;
+    border-radius:6px;
+    border:1.5px solid var(--border);
+    background:var(--bg-2);
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .box svg{ width:12px; height:12px; opacity:0; transform:scale(.6); transition:opacity .12s ease, transform .12s ease; }
+  .item input:checked + .box{ background:linear-gradient(160deg, var(--check), var(--check-2)); border-color:var(--check-2); }
+  .item input:checked + .box svg{ opacity:1; transform:scale(1); }
+  .item input:focus-visible + .box{ outline:2px solid var(--revision); outline-offset:2px; }
+
+  .item .text{
+    font-size:13.5px; line-height:1.42; color:var(--text);
+    flex:1; min-width:0;
+  }
+  .item input:checked ~ .text{ color:var(--text-dim); text-decoration:line-through; text-decoration-color:var(--text-dim); }
+
+  .stars{
+    font-size:10px; color:var(--star); letter-spacing:1px;
+    margin-left:6px; white-space:nowrap; font-family:var(--font-mono);
+  }
+
+  /* ---------- OVERFLOW REVISION QUEUE ---------- */
+  .overflow-section{ margin:26px 2px 0; }
+  .overflow-title{ font-family:var(--font-display); font-weight:800; font-size:17px; margin-bottom:4px; display:flex; align-items:center; gap:8px;}
+  .overflow-sub{ font-size:12px; color:var(--text-muted); margin-bottom:16px; line-height:1.5;}
+  .overflow-group-label{ font-family:var(--font-mono); font-size:11px; color:var(--revision); letter-spacing:.1em; text-transform:uppercase; margin:18px 2px 8px;}
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    margin:22px 2px 0;
+    padding:14px;
+    border:1px dashed var(--border);
+    border-radius:14px;
+    font-size:12px; color:var(--text-muted); line-height:1.5;
+  }
+  .footer b{ color:var(--text); }
+  .reset-row{ display:flex; justify-content:flex-end; margin-top:10px; }
+  .reset-btn{
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    background:none; border:1px solid var(--border); border-radius:8px;
+    padding:6px 10px; cursor:pointer;
+  }
+  .reset-btn:active{ background:var(--surface-2); }
+
+  .loading{
+    padding:40px 10px; text-align:center; color:var(--text-muted);
+    font-family:var(--font-mono); font-size:12px;
+  }
+
+  @media (min-width:480px){
+    .title{ font-size:29px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="chart-label">Case Sheet — Study Chart</div>
+    <h1 class="title">15-Day <span>Prof Prep</span></h1>
+    <div class="meta-grid">
+      <div>Subject: <b>2nd Yr MBBS</b></div>
+      <div>Dx: <b>High-yield deficiency</b></div>
+      <div>Rx: <b>Tripathi + Robbins + Shastry</b></div>
+      <div class="full">Regimen: <b>3 subjects, same system, once daily × 15 days</b></div>
+    </div>
+    <div class="overall-progress">
+      <div class="bar-track"><div class="bar-fill" id="overallBar"></div></div>
+      <div class="overall-pct" id="overallPct">0 / 0</div>
+    </div>
+    <div class="revision-progress">🔁 <span id="revStat">Revisions logged: 0 / 0</span></div>
+  </header>
+
+  <div class="pill-nav-wrap">
+    <div class="pill-nav-label">Course strip — tap a day (• = revision due that day)</div>
+    <div class="pill-strip" id="pillStrip"></div>
+  </div>
+
+  <main id="dayContent">
+    <div class="loading">loading your progress…</div>
+  </main>
+
+  <section id="overflowSection" class="overflow-section"></section>
+
+  <div class="footer">
+    <b>How to use:</b> tap through Pathology → Pharmacology → Microbiology for each day's system. ★ marks questions repeated across years in your PDFs — treat 2–3★ items as guaranteed questions. 🔁 blocks are spaced-repetition check-ins: each day's topics resurface for a quick recall pass <b>3 days later</b>, then again <b>4 days after that</b> (7 days total) — that's when forgetting hits hardest. Your ticks are saved automatically on this device (works fully offline, no account or internet needed).
+    <div class="reset-row">
+      <button class="reset-btn" id="resetBtn">Reset all progress</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============ ICONS ============ */
+const ICONS = {
+  pharma: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="9.3" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)" stroke="currentColor" stroke-width="1.6"/><line x1="9" y1="15" x2="15" y2="9" stroke="currentColor" stroke-width="1.6"/></svg>',
+  micro: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="14.2" cy="9.2" r="1.2" fill="currentColor"/><circle cx="12.5" cy="14.5" r="1" fill="currentColor"/><circle cx="16" cy="13" r="0.8" fill="currentColor"/></svg>',
+  path: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="16" height="10.5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M6 12.3c2-2.3 4 2.3 6 0s4-2.3 6 0" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
+  revision: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5 9.5 18 20 6" stroke="#0F1319" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ============ DATA ============ */
+/* s = star count 0-3, matching "repeated N times" in your marking PDFs */
+const DAYS = [
+{ day:1, system:"General Pharmacology + General Microbiology + Cell Injury", subjects:[
+  { name:"Pathology", src:"Robbins — Cellular Responses to Stress & Toxic Insults", color:"path", icon:"path", items:[
+    {t:"Hyperplasia vs hypertrophy — differences", s:2},
+    {t:"Etiology and morphology of fatty liver", s:1},
+    {t:"Metaplasia — short notes", s:2},
+    {t:"Steatosis", s:1},
+    {t:"Hyaline change", s:1},
+    {t:"Cell ageing", s:1},
+    {t:"Necrosis — definition and types with examples", s:2},
+    {t:"Liquefactive necrosis", s:2},
+    {t:"Necrosis vs apoptosis — differences", s:1},
+    {t:"Dry vs wet gangrene — differences", s:1},
+    {t:"Reactive oxygen species (ROS)", s:2},
+    {t:"Mechanism of free radical generation", s:1},
+    {t:"Pigments in the body", s:1},
+    {t:"Dystrophic vs metastatic calcification — differences", s:1},
+    {t:"Dystrophic calcification — short notes", s:1},
+    {t:"MCQs: wet gangrene features, fat necrosis (pancreatic), father of modern pathology (Virchow), free radical injury mechanisms EXCEPT, pathologic atrophy EXCEPT, reversible cell injury EXCEPT, cellular basis of ageing EXCEPT", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Pharmacokinetics", color:"pharma", icon:"pharma", items:[
+    {t:"Clearance and First pass metabolism", s:3},
+    {t:"Zero order vs first order kinetics", s:0},
+    {t:"Clinical significance of bioavailability", s:0},
+    {t:"Clinical significance with examples: Prodrug, CYP enzyme inhibitors, Renal tubular secretion of drugs", s:0},
+    {t:"Why neonatal pharmacokinetics differs from adults", s:0},
+    {t:"Significance of two metabolites", s:2},
+    {t:"MCQs: bioequivalence, not-a-prodrug (Dipivefrine/Captopril/Phenytoin/Sulfasalazine), first order kinetics false statement, route with most first-pass metabolism, steady-state numerical, enzyme inducer drug, pre-systemic elimination sites, phase 2 reaction excreting phase 1 metabolites", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — General Bacteriology & Genetics", color:"micro", icon:"micro", items:[
+    {t:"Bacterial capsule", s:0},
+    {t:"Bacterial cell wall", s:0},
+    {t:"Bacterial flagella", s:0},
+    {t:"Bacterial virulence factors — short notes", s:0},
+    {t:"Contribution of Louis Pasteur", s:0},
+    {t:"Anaerobiosis + microaerophilic bacteria + anaerobic culture media/methods", s:0},
+    {t:"Bacterial growth curve — draw and label all 4 phases", s:2},
+    {t:"Enriched culture media", s:0},
+    {t:"Methods of gene transfer in bacteria", s:0},
+    {t:"Horizontal gene transfer", s:0},
+    {t:"Conjugation", s:0},
+    {t:"Transduction", s:2},
+    {t:"Polymerase chain reaction (PCR)", s:0}
+  ]}
+]},
+{ day:2, system:"Pharmacodynamics + Immunology I + Inflammation & Repair", subjects:[
+  { name:"Pathology", src:"Robbins — Inflammation and Repair", color:"path", icon:"path", items:[
+    {t:"Cellular events in acute inflammation", s:1},
+    {t:"Transmigration", s:1},
+    {t:"Transudate vs exudate — differences", s:1},
+    {t:"Fibronectin", s:1},
+    {t:"Granulation tissue vs granuloma — differentiate", s:1},
+    {t:"Granulomatous inflammation", s:1},
+    {t:"Evolution of tubercle", s:1},
+    {t:"Wound healing", s:1},
+    {t:"Clinical case: diabetic with neck abscess — diagnosis, cardinal signs of inflammation, vascular events", s:1},
+    {t:"MCQs: tissue macrophages EXCEPT, granulomatous disease (sarcoidosis), dog-bite scar healing mechanism, inflammatory exudate features", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Pharmacodynamics & Therapeutics", color:"pharma", icon:"pharma", items:[
+    {t:"G-proteins — short notes", s:0},
+    {t:"Inverse agonist; Therapeutic window phenomenon", s:0},
+    {t:"Trans-dermal therapeutic system; Types of drug antagonism; Teratogenicity", s:0},
+    {t:"Define receptor, discuss types + compare drug antagonism types", s:2},
+    {t:"Pharmacovigilance — importance and short notes", s:1},
+    {t:"Centrally acting muscle relaxants", s:0},
+    {t:"Targeted drug delivery", s:0},
+    {t:"Clinical significance of therapeutic drug monitoring (TDM)", s:0},
+    {t:"Orphan drug; Rights of the patient", s:0},
+    {t:"MCQs: beneficial drug interactions EXCEPT, sublingual route advantages EXCEPT, transdermal patch drugs EXCEPT, dose-titration route besides IV infusion, Schedule H/X/M/G labeling, orphan drug definition", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Immunology I: Complement System & Antibodies", color:"micro", icon:"micro", items:[
+    {t:"Alternate / alternative pathway of complement activation", s:2},
+    {t:"Biological roles of complement", s:0},
+    {t:"Immunoglobulin M (IgM)", s:0},
+    {t:"Antigen-antibody reaction", s:0},
+    {t:"Monoclonal antibodies", s:0},
+    {t:"Hybridoma technique", s:0},
+    {t:"Agglutination and its applications", s:0},
+    {t:"ELISA and its applications", s:0}
+  ]}
+]},
+{ day:3, system:"Autacoids/NSAIDs + Hypersensitivity & Immunization + Immune System Path", subjects:[
+  { name:"Pathology", src:"Robbins — Diseases of the Immune System", color:"path", icon:"path", items:[
+    {t:"Type III hypersensitivity", s:2},
+    {t:"Type IV hypersensitivity", s:2},
+    {t:"Define autoimmunity + enlist autoimmune disorders", s:1},
+    {t:"Aetiopathogenesis and complications of AIDS", s:1},
+    {t:"Opportunistic infections in AIDS", s:1},
+    {t:"Pathogenesis of HIV infection and AIDS", s:1},
+    {t:"Complications of AIDS infection", s:1},
+    {t:"Classification and lab diagnosis of amyloidosis", s:1},
+    {t:"Amyloidosis — short notes", s:1},
+    {t:"Clinical case: nephrotic syndrome, renal biopsy pink acellular deposits — diagnosis, staining method, pathogenesis (amyloidosis)", s:1},
+    {t:"MCQs: APC in Type IV reaction, P-component % in amyloid, SLE-specific autoantibody, HIV protein binding CD4", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Autacoids & Related Drugs (Prostaglandins, NSAIDs, Gout)", color:"pharma", icon:"pharma", items:[
+    {t:"Therapeutic applications of prostaglandin analogues", s:0},
+    {t:"Most specific drug to prevent NSAID-induced peptic ulcer (Misoprostol)", s:0},
+    {t:"Dysmenorrhoea autacoid — Prostaglandin", s:0},
+    {t:"Aspirin: lowest dose action = antiplatelet", s:0},
+    {t:"Eicosanoid via lipoxygenase pathway (Leukotriene C4)", s:0},
+    {t:"Drug inhibiting COX centrally not peripherally (Paracetamol)", s:0},
+    {t:"Reserve drug (not DMARD) in RA", s:0},
+    {t:"Drug used in chronic gout but NOT uricosuric (Allopurinol)", s:0},
+    {t:"How autacoids differ from hormones", s:0},
+    {t:"Why pediatric nimesulide is banned in India", s:0},
+    {t:"Clinical case: migraine — DOC, colchicine ADRs, prophylactic drugs", s:0},
+    {t:"Clinical case: diuretic-induced gout — which medication caused it", s:0},
+    {t:"Clinical case: rheumatoid arthritis with gastric ulcer history — management", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Immunology II: Hypersensitivity & Immunization", color:"micro", icon:"micro", items:[
+    {t:"Clinical case: child with anaphylaxis after nuts — diagnosis, classify, pathogenesis, management", s:0},
+    {t:"Clinical case: hostel dust allergy, sneezing/dyspnoea — type, mechanism, mediator, detection/management", s:0},
+    {t:"Clinical case: analgesic-induced anaphylaxis (knee pain drug) — type, mechanism, mediator, management", s:0},
+    {t:"Hypersensitivity Type III", s:0},
+    {t:"Autoimmune diseases", s:0},
+    {t:"COVID-19 vaccine", s:0},
+    {t:"MMR vaccine", s:0},
+    {t:"Polio vaccines", s:2}
+  ]}
+]},
+{ day:4, system:"RESPIRATORY SYSTEM", subjects:[
+  { name:"Pathology", src:"Robbins — The Lung and Respiratory Tract", color:"path", icon:"path", items:[
+    {t:"Pathogenesis and diagnosis of Tuberculosis", s:1},
+    {t:"Ghon's complex", s:1},
+    {t:"Etiopathogenesis of asthma", s:1},
+    {t:"Pneumoconiosis", s:2},
+    {t:"Classify lung carcinomas + carcinogens for lung CA", s:1},
+    {t:"Clinical case: 30-yr smoker, weight loss, hemoptysis, Cushingoid features — histopath type on biopsy, paraneoplastic manifestation basis/entity name", s:1},
+    {t:"Clinical case: COPD (barrel chest, pursed-lip breathing) — diagnosis, pathogenesis, morphology, complications", s:1},
+    {t:"MCQs: ARDS features NOT included, most common site of lung CA metastasis", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Respiratory System Drugs (Asthma & Cough)", color:"pharma", icon:"pharma", items:[
+    {t:"Antitussives — short notes", s:0},
+    {t:"Role of sympathomimetics in bronchial asthma", s:0},
+    {t:"ADRs of sympathomimetic drugs", s:0},
+    {t:"Status asthmaticus management", s:2},
+    {t:"Clinical case: acute exacerbation of chronic asthma — drug treatment, classification, inhaler technique counseling", s:0},
+    {t:"Clinical case: status asthmaticus (accessory muscle use, tachypnoea) — full management", s:0},
+    {t:"MCQs: ingredient with no antitussive/expectorant/bronchodilator action (Noscapine), ICS combinable with salbutamol, NOT a salbutamol side effect, Beta-2 agonist ADRs EXCEPT, bronchodilators EXCEPT (Fluticasone)", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Respiratory System Infections", color:"micro", icon:"micro", items:[
+    {t:"Classification of Non-tuberculous Mycobacteria", s:0},
+    {t:"Clinical case: 62M cavitation, ZN stain AFB+ — diagnosis, agent, pathogenesis, lab diagnosis, drug resistance", s:0},
+    {t:"Clinical case: 29F cavity upper lobe TB — diagnosis, pathogenesis, lab diagnosis", s:0},
+    {t:"Clinical case: 30F nodular infiltrate + family h/o TB — diagnosis, agent, other conditions, lab dx, prophylaxis", s:0},
+    {t:"Lab diagnosis of pulmonary TB / Mycobacteria TB", s:3},
+    {t:"Mantoux test", s:0},
+    {t:"Clinical case: child with greyish throat membrane — diagnosis, pathogenesis, lab dx, treatment (Diphtheria)", s:0},
+    {t:"Lab diagnosis of diphtheria; Prophylaxis and treatment of diphtheria", s:1},
+    {t:"Atypical pneumonia", s:1},
+    {t:"Pathogenesis/clinical features of SARS-CoV2; Lab dx and infection control of COVID-19", s:1},
+    {t:"Tropical pulmonary eosinophilia (TPE)", s:0},
+    {t:"Draw labelled diagram of influenza virus", s:0},
+    {t:"Antigenic shift and drift in Influenza viruses", s:2}
+  ]}
+]},
+{ day:5, system:"CARDIOVASCULAR SYSTEM", subjects:[
+  { name:"Pathology", src:"Robbins — The Blood Vessels & The Heart", color:"path", icon:"path", items:[
+    {t:"Complications of atherosclerosis", s:1},
+    {t:"Pathogenesis of infective endocarditis", s:1},
+    {t:"Pathogenesis of Rheumatic Heart Disease", s:2},
+    {t:"Clinical mega-case: stable angina → post-PCI → unstable angina → STEMI — angina types, coronary artery appearance, MI risk factors, diagnostic tests, diagnosis, complications", s:1},
+    {t:"MCQs: earliest detectable MI changes (electron microscopy), MI lab findings (Troponin), most common cause of sudden cardiac death (ventricular arrhythmia)", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Antihypertensive, Antianginal & CVS/Blood Formation Drugs", color:"pharma", icon:"pharma", items:[
+    {t:"Clinical case: 45F newly hypertensive on Hydrochlorothiazide — advantages, MOA, metabolic ADRs", s:0},
+    {t:"Why IV Diazoxide is used in hypertensive crisis", s:0},
+    {t:"Antihypertensive drugs used in pregnancy", s:0},
+    {t:"Why ARBs preferred in some hypertension cases", s:0},
+    {t:"Why Spironolactone used cautiously with ACE inhibitors", s:0},
+    {t:"Why Sodium nitroprusside used in hypertensive emergencies", s:0},
+    {t:"MCQs: non-peptide ATII antagonist (Losartan), DOC mild HTN + osteoporosis, antihypertensive causing positive Coombs test (Methyldopa)", s:0},
+    {t:"Therapeutic uses of beta blockers", s:2},
+    {t:"Clinical case: chest pain radiating to arm — diagnosis, drug classes, nitrate MOA + diagram, nitrate tolerance", s:0},
+    {t:"Clinical case: IHD, heaviness of chest — immediate relief drugs + prevention drugs", s:0},
+    {t:"Clinical case: angina + Sildenafil use — dangerous drug interaction to avoid", s:0},
+    {t:"Why sublingual nitroglycerin used in acute angina", s:0},
+    {t:"Pharmacotherapy of acute angina attack", s:0},
+    {t:"Drug used in heparin overdose (Protamine)", s:1},
+    {t:"Heparin classification; Teratogenic effect of warfarin", s:1},
+    {t:"MCQs: NO-releasing vasodilator, K-channel opener + NO donor (Nicorandil), GTN routes EXCEPT, Ranolazine classification, GP IIb/IIIa inhibitor, fibrinolytic drug", s:2},
+    {t:"Clinical case: pregnancy + femoral vein thrombosis — anticoagulant choice, MOA, long-term ADRs, prevention", s:0},
+    {t:"Clinical case: pre-surgery anticoagulant choice — heparin vs warfarin and why", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Septicemia & Endocarditis (from Blood & Systemic Infections)", color:"micro", icon:"micro", items:[
+    {t:"Clinical case: 14yo migratory joint pain + h/o sore throat, raised ESR/CRP — diagnosis, agent, diagnostic criteria, pathogenesis/features, prevention (Rheumatic Fever)", s:0},
+    {t:"Clinical case: fever + chills + back pain, vegetations on mitral valve, blood culture Strep viridans — diagnosis, criteria, pathogenesis, manifestations, specimens (Infective Endocarditis)", s:0},
+    {t:"Infective endocarditis — short notes", s:0},
+    {t:"Lab diagnosis of subacute bacterial endocarditis", s:0}
+  ]}
+]},
+{ day:6, system:"RENAL / KIDNEY SYSTEM", subjects:[
+  { name:"Pathology", src:"Robbins — The Kidney and Lower Urinary Tract", color:"path", icon:"path", items:[
+    {t:"IgA nephropathy", s:1},
+    {t:"Membranous glomerulopathy", s:1},
+    {t:"Renal stones", s:1},
+    {t:"Seminoma, testis", s:1},
+    {t:"Semen analysis", s:2},
+    {t:"Clinical case: plethoric facies, painless hematuria, renal mass, cannonball lung mets, Hb 20 — basis of paraneoplastic features, metastasis routes, cause/name of high-Hb phenomenon + 3 examples", s:1},
+    {t:"MCQs: nephritic syndrome features EXCEPT, thyroidization (chronic pyelonephritis), hereditary RCC syndrome (VHL disease), most common cause of painful hematuria (renal calculi)", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Heart Failure/Arrhythmias + Diuretics/Antidiuretics", color:"pharma", icon:"pharma", items:[
+    {t:"Clinical case: dilated cardiomyopathy started on high-dose IV furosemide — why high dose, causes of diuretic resistance, why loop > thiazide in HF + renal insufficiency, one BNP-class drug", s:0},
+    {t:"Why ACE inhibitors used in CHF", s:2},
+    {t:"Why Adenosine used in PSVT", s:0},
+    {t:"Preferred diuretic for mobilizing edema fluid in CHF", s:2},
+    {t:"DOC for paroxysmal SVT (Adenosine)", s:0},
+    {t:"Clinical case: hepatic cirrhosis on Furosemide — incoherent, K+ 2.8 — cause of neurological symptoms + diuretic resistance, management", s:2},
+    {t:"Clinical case: gynecomastia on new medication — identify drug (Spironolactone)", s:0},
+    {t:"Furosemide — short notes; MOA and uses", s:1},
+    {t:"ADRs and uses of potassium-sparing diuretics", s:0},
+    {t:"MCQs: drug causing brisk diuresis, NOT a loop diuretic, NOT an ADR of spironolactone", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Genitourinary Infections (UTI + Trichomonas)", color:"micro", icon:"micro", items:[
+    {t:"Pathogenesis and classification of UTI", s:0},
+    {t:"Predisposing factors for UTI", s:0},
+    {t:"Clinical case: 32F dysuria + frequency, lactose-fermenting colonies on MacConkey — diagnosis, common agent, risk factors/pathogenesis, lab diagnosis", s:0},
+    {t:"Causative agents of UTI", s:0},
+    {t:"Bacterial vaginosis", s:0},
+    {t:"Draw labelled diagram of Trichomonas vaginalis (morphology + trophozoite)", s:2}
+  ]}
+]},
+{ day:7, system:"GASTROINTESTINAL SYSTEM", subjects:[
+  { name:"Pathology", src:"Robbins — GI Tract, Liver, and Pancreas", color:"path", icon:"path", items:[
+    {t:"H. pylori-associated vs Autoimmune gastritis — differentiate", s:1},
+    {t:"Ulcerative colitis vs Crohn's disease — differentiate", s:2},
+    {t:"Colorectal polyps — short notes", s:1},
+    {t:"Aetio-pathogenesis of Enteric Fever", s:1},
+    {t:"Types of Jaundice", s:1},
+    {t:"Lab diagnosis of acute viral hepatitis", s:1},
+    {t:"Pathogenesis of alcoholic liver disease", s:1},
+    {t:"Clinical case: alcoholic with hematemesis, ascites, spider angiomata, asterixis — diagnosis, etiology of complications, 3 types of liver morphology, expected histology", s:1},
+    {t:"MCQs: ground glass hepatocytes (HBV), Mallory bodies composition (intermediate filaments)", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Gastrointestinal Drugs", color:"pharma", icon:"pharma", items:[
+    {t:"Pharmacotherapy of H. pylori infection", s:1},
+    {t:"Pharmacotherapy of Irritable Bowel Syndrome", s:1},
+    {t:"Pharmacotherapy of Infectious Diarrhea", s:1},
+    {t:"Pharmacotherapy of Traveler's Diarrhea", s:1},
+    {t:"Clinical case: 45yo duodenal ulcer, night heartburn — treatment plan, H2 blocker MOA, antimicrobial role", s:0},
+    {t:"Clinical case: H. pylori positive peptic ulcer — pathophysiology + management diagram", s:0},
+    {t:"Clinical case: GERD on omeprazole — DOC, MOA, why once-daily despite short half-life", s:0},
+    {t:"Clinical case: diabetic on glibenclamide with esophageal candidiasis — antifungal drugs & duration, sulfonylurea considerations", s:0},
+    {t:"MCQs: Metoclopramide 5-HT4/ACh action, liquid paraffin drawbacks EXCEPT, Loperamide contraindication (TB/methadone maintenance), gastric lavage contraindicated in kerosene poisoning, Metoclopramide actions EXCEPT", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Gastrointestinal Infections", color:"micro", icon:"micro", items:[
+    {t:"Clinical case: 2-day diarrhea/vomiting, rice-watery stool, no fever — diagnosis, agent, pathogenesis, treatment (Cholera)", s:0},
+    {t:"Clinical case: child from slum, profuse rice-watery stools — diagnosis, etiology, lab dx, management + prevention", s:0},
+    {t:"Clinical case: 30F diarrhea + rice-watery stool, dehydration — diagnosis, agent + lab dx, prophylaxis/treatment", s:0},
+    {t:"Pathogenesis and lab diagnosis of cholera", s:1},
+    {t:"Food poisoning", s:0},
+    {t:"Clinical case: 20M step-ladder fever pattern — probable diagnosis, diagnostic approach, prophylaxis (Typhoid)", s:0},
+    {t:"Pathogenesis and lab diagnosis of enteric fever/typhoid fever", s:2},
+    {t:"Types of typhoid carriers", s:0},
+    {t:"Clinical case: child with fever + tenesmus + blood/mucus stool — diagnosis, agents, lab dx, prevention (Shigella)", s:0},
+    {t:"Clinical case: boy with tenesmus, non-lactose fermenting colonies — diagnosis, agents, pathogenesis, lab dx, treatment", s:0},
+    {t:"Diarrheagenic E. coli", s:0},
+    {t:"Intestinal amoebiasis", s:0},
+    {t:"Pathogenesis and lab diagnosis of acid peptic disease caused by H. pylori", s:0}
+  ]}
+]},
+{ day:8, system:"CNS SYSTEM I — Anesthetics/Antiepileptics + CNS Infections", subjects:[
+  { name:"Pathology", src:"Robbins — CNS, Skin & Bones (Part 1)", color:"path", icon:"path", items:[
+    {t:"Meningioma", s:1},
+    {t:"Osteosarcoma", s:2},
+    {t:"Paget's disease of the bone", s:1},
+    {t:"Tuberculous osteomyelitis", s:1},
+    {t:"MCQs: CNS pathology in HIV EXCEPT, Ewing's sarcoma cell of origin, Paget's disease features EXCEPT, most common soft tissue sarcoma", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — General/Local Anesthetics & Antiepileptics", color:"pharma", icon:"pharma", items:[
+    {t:"Why Propofol used for induction of anaesthesia", s:0},
+    {t:"Why Morphine avoided in head injury", s:0},
+    {t:"Why antiepileptic drugs not withdrawn abruptly", s:0},
+    {t:"Why Lignocaine + adrenaline combined for local anaesthesia", s:0},
+    {t:"Drugs for preanesthetic medication", s:1},
+    {t:"Drugs for Alzheimer's disease treatment", s:0},
+    {t:"Enumerate antiepileptic drugs + MOA; indications & ADRs of valproate", s:0},
+    {t:"Rationale for adding adrenaline to local anaesthetic agents", s:2},
+    {t:"Halothane advantages EXCEPT", s:1},
+    {t:"Parenteral LA with high protein binding, prolonged nerve block (>10 hrs)", s:0},
+    {t:"Anaesthetic of choice in bronchial asthma", s:0},
+    {t:"Antiepileptic causing folate deficiency anemia (Phenytoin)", s:1},
+    {t:"Management of malignant hyperthermia", s:1},
+    {t:"Clinical case: dentist follow-up, phenytoin patient — gingival hyperplasia concern", s:0},
+    {t:"Clinical case: status epilepticus, repeated lorazepam — phenytoin MOA, metabolism", s:0},
+    {t:"Clinical case: myoclonic jerks, no GTCS history — suitable drug (Valproic acid)", s:0},
+    {t:"Clinical case: D&C under succinylcholine + halothane — rigidity/tachycardia/hyperthermia — MOA of succinylcholine, reaction name, drug of choice + MOA", s:0},
+    {t:"Clinical case: lidocaine for ingrown toenail — MOA as anesthetic agent", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — CNS Infections", color:"micro", icon:"micro", items:[
+    {t:"Bacterial causes of meningitis", s:0},
+    {t:"Clinical case: 4yo neck rigidity, gram+ lanceolate diplococci with halo — diagnosis, agent, virulence factors, pathogenesis, lab dx, prevention/vaccination (Pneumococcal)", s:1},
+    {t:"Clinical case: 16yo photophobia + seizure + neck rigidity, LP done — diagnosis, agents, lab dx, treatment", s:0},
+    {t:"Lab diagnosis of bacterial meningitis", s:0},
+    {t:"Clinical case: AIDS patient, India ink prep, round budding yeast — diagnosis, agent, pathogenesis, culture media (Cryptococcal)", s:0},
+    {t:"Clinical case: dog bite, hydrophobia, agitation — diagnosis, agent, labelled diagram, prophylaxis (Rabies)", s:0},
+    {t:"Lab diagnosis of Rabies; Post-exposure prophylaxis against rabies", s:3},
+    {t:"Epidemiology of Japanese Encephalitis", s:0},
+    {t:"Clinical case: fever/seizure, CSF PCR for JE envelope gene — diagnosis, agent, transmission/amplifier host, most endemic state, vaccines", s:0},
+    {t:"Clinical case: post-febrile flaccid paralysis of right leg — presumptive diagnosis, mode, features, immunoprophylaxis (Poliomyelitis)", s:0},
+    {t:"Primary amoebic meningoencephalitis", s:0},
+    {t:"Describe Neurocysticercosis", s:2}
+  ]}
+]},
+{ day:9, system:"CNS SYSTEM II — Psychopharm/Opioids + Skin Infections Pt.1", subjects:[
+  { name:"Pathology", src:"Robbins — CNS, Skin & Bones (Part 2)", color:"path", icon:"path", items:[
+    {t:"Discuss briefly: Malignant melanoma", s:1},
+    {t:"Lepromatous leprosy — short notes", s:1},
+    {t:"Clinical case: anaesthetic macular patches on hands/feet, thickened ulnar/peroneal nerves — diagnosis, etiopathogenesis, immune-status classification, skin biopsy microscopy (Leprosy)", s:1}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Psychopharmacology, Opioids & Neurodegenerative", color:"pharma", icon:"pharma", items:[
+    {t:"Therapeutic uses and ADRs of opiates", s:2},
+    {t:"Classify opioids; therapeutic uses & ADRs of morphine", s:0},
+    {t:"MOA of antipsychotics; management of Neuroleptic Malignant Syndrome (MDP)", s:0},
+    {t:"Classify antipsychotics; uses/ADRs of typical antipsychotics", s:0},
+    {t:"Treatment of Endogenous Depression", s:0},
+    {t:"Treatment of Iatrogenic Parkinsonism", s:0},
+    {t:"Why Mirtazapine used in depression", s:0},
+    {t:"Memantine mechanism (NMDA receptor antagonist)", s:0},
+    {t:"Which receptor transmission increase improves memory in Alzheimer's", s:0},
+    {t:"Levodopa ADRs diminished by co-administering which drug (Carbidopa)", s:0},
+    {t:"Naloxone-morphine interaction (competitive antagonism)", s:0},
+    {t:"Baclofen receptor selectivity (GABA-B agonist)", s:0},
+    {t:"Drug with highest extrapyramidal potential", s:0},
+    {t:"Clinical case: Parkinson's, on-off phenomenon, stiffness — what's happened + drug to add", s:0},
+    {t:"Clinical case: acute psychosis in young male — drug to start + alternatives", s:0},
+    {t:"Clinical case: low mood, unmarried female — diagnosis + treatment + specific counseling instruction", s:0},
+    {t:"Clinical case: fluoxetine — MOA + common side effects", s:0},
+    {t:"Clinical case: unresponsive, pinpoint pupils, track marks — likely drug + antidote (Naloxone)", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Skin & Soft Tissue Infections Part 1 (Staph, Strep, Fungal)", color:"micro", icon:"micro", items:[
+    {t:"Virulence factors of Staphylococcus aureus", s:0},
+    {t:"Factors governing pathogenicity of staphylococci + lab diagnosis", s:0},
+    {t:"Lab diagnosis of skin lesions caused by S. aureus", s:0},
+    {t:"Toxic shock syndrome", s:0},
+    {t:"Clinical case: gluteal abscess post-IM injection, gram+ cocci in clusters — diagnosis, agent, virulence factors, lab dx", s:0},
+    {t:"Clinical case: purulent hair follicle infection — diagnosis, agent, pathogenesis, complications/treatment", s:0},
+    {t:"Clinical case: 7yo severe sore throat, tonsillar exudates, gram+ cocci in chains — diagnosis, agents, complications, lab dx, prophylaxis", s:0},
+    {t:"Suppurative and non-suppurative manifestations of Group A Streptococcus", s:0},
+    {t:"CAMP test", s:0},
+    {t:"Superficial and subcutaneous fungal infections", s:0},
+    {t:"Clinical case: 26yo groin tinea, KOH shows hyphae/arthrospores — diagnosis, conditions caused, lab diagnosis", s:0},
+    {t:"Lab diagnosis of dermatophytosis; Mucocutaneous candidiasis; Lab dx candidiasis; Mycetoma; Aspergillosis + diagram", s:0}
+  ]}
+]},
+{ day:10, system:"SKIN/SOFT TISSUE Pt.2 + GU Infections + Endocrine/FGT Path (partial)", subjects:[
+  { name:"Pathology", src:"Robbins — Endocrine, Female Genital Tract & Breast (start)", color:"path", icon:"path", items:[
+    {t:"Discuss briefly: Role of HPV in cervical carcinoma", s:1},
+    {t:"Risk factors in carcinoma cervix", s:1},
+    {t:"Cervical intraepithelial neoplasia (CIN)", s:1},
+    {t:"Classify epithelial tumors of the ovary + describe one briefly", s:1},
+    {t:"Discuss briefly: Prognostic & predictive markers of breast carcinoma", s:1},
+    {t:"Molecular basis of breast carcinoma", s:1},
+    {t:"Phyllodes tumor, breast", s:1}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Skin/Soft Tissue Pt.2 + GU Infections (Gonorrhea/Syphilis)", color:"micro", icon:"micro", items:[
+    {t:"Pathogenesis of Clostridium tetani", s:0},
+    {t:"Clinical case: severe leg pain post-RTA, crepitus, gas in muscle on X-ray — diagnosis, agents, pathogenesis, lab dx (Gas gangrene)", s:0},
+    {t:"Clinical case: crush injury + crepitus 5 days post-RTA — diagnosis, agents, pathogenesis, lab dx, treatment", s:0},
+    {t:"Gas gangrene — short notes", s:2},
+    {t:"Classification of Leprosy; Lepra reactions; Lab diagnosis of M. leprae", s:2},
+    {t:"Clinical case: 18-month-old, vesiculopustular rash — underlying illness/agent, diagnosis, reactivation illness, prophylaxis", s:0},
+    {t:"Varicella-Zoster infections; Hand-Foot-Mouth disease; Viruses causing skin lesions", s:0},
+    {t:"Cutaneous larva migrans; Dermal leishmaniasis", s:1},
+    {t:"Clinical case: male dysuria, gram-negative intracellular diplococci — diagnosis, agent, pathogenesis, lab dx (Gonorrhea)", s:0},
+    {t:"Clinical case: penile discharge, gram-negative diplococci — diagnosis, agent, lab dx, treatment/prophylaxis", s:0},
+    {t:"Etiologic agents and lab diagnosis of Non-Gonococcal Urethritis", s:2},
+    {t:"Clinical case: rash after painless penile sore months ago — organism, disease/stage, feature stages, lab dx (Syphilis)", s:0},
+    {t:"Clinical case: painless indurated genital ulcer, RPR reactive — diagnosis, agent, lab dx", s:0},
+    {t:"Clinical case: penile ulcer, VDRL reactive — diagnosis, agent, pathogenesis, lab dx", s:0},
+    {t:"Standard tests for Syphilis (STS); Non-treponemal vs treponemal tests", s:1},
+    {t:"Causative agents of Herpes genitalis + genital ulcers overview", s:0}
+  ]}
+]},
+{ day:11, system:"ENDOCRINE SYSTEM", subjects:[
+  { name:"Pathology", src:"Robbins — Endocrine, Female Genital Tract & Breast (finish)", color:"path", icon:"path", items:[
+    {t:"Hashimoto's thyroiditis", s:1},
+    {t:"Papillary carcinoma thyroid", s:1},
+    {t:"Pathogenesis of complications of Type II Diabetes Mellitus", s:1},
+    {t:"Pathogenesis of Diabetic Ketoacidosis", s:1},
+    {t:"Clinical case: known diabetic, altered sensorium, RBS 800, osmolality 350, ketones negative — diagnosis (HHS), risk factors, acute/chronic DM complications, HbA1c utility", s:1}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Antidiabetic + Thyroid/Corticosteroid/Reproductive Hormone Drugs", color:"pharma", icon:"pharma", items:[
+    {t:"Oral antidiabetic drugs — short notes", s:0},
+    {t:"Management of Diabetic Ketoacidosis", s:2},
+    {t:"Antidiabetic contraindicated in CHF; DOC in obese diabetics; best initial oral agent, no comorbidity", s:0},
+    {t:"Clinical case: T2DM on insulin detemir, high post-prandial sugars — agent to add, insulin ADRs, lifestyle counseling", s:0},
+    {t:"Clinical case: newly diagnosed T2DM (polyuria/polydipsia, HbA1c 8.9) — classify OHAs, drug treatment, lifestyle counseling", s:0},
+    {t:"Clinical case: T1DM basal-bolus, skipped breakfast, sweating/palpitations — insulin route, features of lispro & glargine, cause + management of hypoglycemia, precautions", s:0},
+    {t:"Management of Thyroid Storm; Bisphosphonates; Uses of Growth Hormone", s:1},
+    {t:"Why corticosteroids tapered gradually; why bisphosphonates given empty stomach", s:0},
+    {t:"Management of osteoporosis", s:0},
+    {t:"MOA and ADRs of hormonal contraceptives", s:0},
+    {t:"Management of menopausal syndrome", s:0},
+    {t:"Uterine relaxants (tocolytics)", s:0},
+    {t:"MOA and uses of corticosteroids; MOA and uses of oxytocin", s:0},
+    {t:"Selective estrogen receptor modulators (SERMs); Uses of progesterone", s:0},
+    {t:"Adjuvant drug in thyroid storm (Propranolol); drug to postpone labour via oxytocin-antagonism (Atosiban)", s:0},
+    {t:"Agent given once yearly for osteoporosis (Zoledronic acid); appropriate drug for CAH in child", s:0},
+    {t:"DOC for thyrotoxicosis during pregnancy", s:1},
+    {t:"Clinical case: 12-week pregnant, newly hyperthyroid — most appropriate drug + rationale, classify anti-thyroid drugs", s:0},
+    {t:"Clinical case: fatigue, cold intolerance, high TSH low T3/T4 — diagnosis, drugs, ADRs (Hypothyroidism)", s:0},
+    {t:"Clinical case: newly married female wants contraception for 2-3 years — appropriate method + rationale + precautions", s:0},
+    {t:"Clinical case: infertility, irregular periods, high TSH, high prolactin, PCOD on USG — diagnosis + management", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Perinatal/Congenital (TORCH) + Zoonotic", color:"micro", icon:"micro", items:[
+    {t:"Enumerate TORCH infection agents", s:1},
+    {t:"Congenital Rubella syndrome", s:2},
+    {t:"Congenital toxoplasmosis", s:0},
+    {t:"Two congenital infections + clinical manifestations of one", s:0},
+    {t:"Etiological agents and clinical manifestations of Ophthalmia neonatorum", s:0},
+    {t:"Malignant pustule; Zoonotic infections; Scrub typhus pathogenesis/lab dx", s:0}
+  ]}
+]},
+{ day:12, system:"BLOOD SYSTEM I — RBC Diseases + Antimicrobials Pt.1 + Malaria/HIV/Hepatitis", subjects:[
+  { name:"Pathology", src:"Robbins — Red Blood Cell Diseases", color:"path", icon:"path", items:[
+    {t:"Pathogenesis and diagnosis of Pernicious anemia", s:2},
+    {t:"Diagnosis of Megaloblastic anemia", s:1},
+    {t:"Pathogenesis and diagnosis of Hereditary Spherocytosis", s:2},
+    {t:"Pathogenesis of Haemolytic Disease of Newborn", s:1},
+    {t:"Cause and implication of positive Coombs test", s:1},
+    {t:"Clinical case: pallor, koilonychia, menorrhagia, Hb 5.5 — type of anemia, causes, PB/BM picture, similar-morphology conditions", s:1},
+    {t:"Clinical case: epigastric discomfort, atrophic gastritis, MCV 110, Hb 6.5 — type of anemia, pathogenesis, PB/BM picture, other causes", s:1},
+    {t:"MCQs: Heinz bodies + bite cells (G6PD deficiency), Cabot rings (megaloblastic anemia), reduced haptoglobin (hemolytic anemia)", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Antimicrobial Drugs Part 1 (Theory & Clinical)", color:"pharma", icon:"pharma", items:[
+    {t:"Why Amoxicillin combined with clavulanic acid", s:1},
+    {t:"Management of: previously treated TB case; UTI; Pseudomonas infection", s:1},
+    {t:"Clofazimine — short notes", s:1},
+    {t:"Multidrug-resistant tuberculosis", s:1},
+    {t:"Drugs used in typhoid fever", s:1},
+    {t:"Combination chemotherapy in HIV infection", s:1},
+    {t:"Rifabutin; Fungal cell wall synthesis inhibitors", s:1},
+    {t:"Clinical case: maid returning from tribal area, P. vivax relapse after chloroquine + primaquine — cause of recurrence, treatment of 2nd episode, continue primaquine?", s:2},
+    {t:"Clinical case: 1st trimester pregnant, chloroquine-sensitive vivax malaria — safe antimalarials by trimester, contraindications, Quinine monitoring", s:1},
+    {t:"Clinical case: pregnant P. vivax malaria — treatment + drugs", s:1},
+    {t:"Clinical case: 40M spinal TB (PCR confirmed) — RNTCP treatment, combination rationale, BPaL regimen drugs, 1st line TB drug side effects", s:1},
+    {t:"Clinical case: pregnant pulmonary TB — treatment drugs/dose/duration/precautions", s:1},
+    {t:"Clinical case: heroin addict, chronic Hepatitis B — drugs, Peginterferon vs Interferon-alpha, therapy goals", s:1},
+    {t:"Clinical case: needle-stick injury from HIV+ source — post-exposure prophylaxis protocol", s:1}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Blood & Systemic Infections (Malaria, HIV, Hepatitis, Dengue)", color:"micro", icon:"micro", items:[
+    {t:"Clinical case: cyclical fever + chills + rigor every 3rd day — diagnosis/differentials, pathogenesis, diagnostic approach, prevention (Malaria)", s:0},
+    {t:"Complications of falciparum malaria; Pernicious malaria", s:0},
+    {t:"Visceral Leishmaniasis", s:0},
+    {t:"Hepatic amoebiasis / amoebic liver abscess", s:1},
+    {t:"Causative agents of systemic mycosis; Systemic candidiasis; Histoplasmosis; Mucormycosis; Microfilaria", s:0},
+    {t:"Testing strategies for diagnosis of HIV", s:2},
+    {t:"Define opportunistic infections + enumerate parasitic infections in HIV patients", s:0},
+    {t:"Clinical case: truck driver, fever + weight loss + diarrhea + h/o CSW contact — differential diagnosis, lab diagnosis, prophylaxis/management", s:0},
+    {t:"Causative agents of viral hemorrhagic fever; Lab diagnosis of Dengue fever", s:1},
+    {t:"Morphology & lab diagnosis of Hepatitis B virus; HBV serological markers; Prophylaxis of HBV", s:0},
+    {t:"Epidemiology and clinical features of Hepatitis C virus", s:0},
+    {t:"Clinical case: IV drug abuse, jaundice, dark urine — diagnosis, diagnostic approach, prophylaxis", s:0},
+    {t:"Clinical case: surgeon, blade injury, source HBsAg+ — infections transmitted via blood, diagnostic methods, PEP measures", s:0}
+  ]}
+]},
+{ day:13, system:"BLOOD SYSTEM II — WBC/Bleeding + Antimicrobial MCQs + Applied Micro/Ethics", subjects:[
+  { name:"Pathology", src:"Robbins — WBC, Lymphoid Systems & Bleeding Disorders", color:"path", icon:"path", items:[
+    {t:"FAB classification of Acute Lymphoblastic Leukemia (ALL)", s:3},
+    {t:"Prognostic factors in Acute Lymphoblastic Leukaemia", s:1},
+    {t:"Differences: Myeloid Leukemoid Reaction vs CML", s:1},
+    {t:"Causes of eosinophilia", s:1},
+    {t:"Causes of splenomegaly", s:1},
+    {t:"Causes of Thrombocytopenia", s:3},
+    {t:"Pathogenesis, features and diagnosis of Hemophilia A", s:1},
+    {t:"Clinical case: 8yo pallor, petechiae, bony tenderness, TLC 95,000, blasts on smear — diagnosis, confirmatory cytochemical stain, classification, prognostic factors", s:1},
+    {t:"MCQs: Polycythemia vera genetic abnormality (JAK2), Philadelphia chromosome (balanced translocation), Vim Silverman needle use (liver biopsy)", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Antimicrobial Drugs Part 2 (MCQ / DOC revision)", color:"pharma", icon:"pharma", items:[
+    {t:"PCP treatment (Sulfamethoxazole)", s:0},
+    {t:"Max vestibular toxicity (Gentamicin)", s:0},
+    {t:"DOC cryptosporidiosis (Nitazoxanide)", s:0},
+    {t:"Highest therapeutic index (Cephalexin)", s:0},
+    {t:"Penicillin G longest duration (Benzathine penicillin)", s:0},
+    {t:"Non-hepatotoxic anti-TB drug (Ethambutol)", s:0},
+    {t:"Amphotericin B toxicity (Nephrotoxicity)", s:0},
+    {t:"DOC toxoplasmosis in pregnancy (Spiramycin)", s:0},
+    {t:"Aminoglycoside inhalational, cystic fibrosis (Tobramycin)", s:0},
+    {t:"Antihelminthic + immunostimulant (Levamisole)", s:0},
+    {t:"DOC dracunculiasis (Metronidazole)", s:0},
+    {t:"DOC onchocerciasis (Ivermectin)", s:0},
+    {t:"Polyene antifungal (Amphotericin B)", s:0},
+    {t:"Tetracycline used in SIADH (Demeclocycline)", s:0},
+    {t:"Tetracycline example (Doxycycline)", s:0},
+    {t:"Cell wall synthesis inhibitor (Penicillin)", s:0},
+    {t:"Not bactericidal (Erythromycin)", s:0},
+    {t:"Dapsone uses EXCLUDE (MAC)", s:0},
+    {t:"Tacrolimus contraindicated with (Gentamicin — nephrotoxicity)", s:0},
+    {t:"Acute meningitis in AIDS (Cryptococcus neoformans)", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Applied Microbiology Part 2 & Ethics", color:"micro", icon:"micro", items:[
+    {t:"Segregation of biomedical waste", s:0},
+    {t:"Classification and disposal methods of Biomedical Waste", s:0},
+    {t:"Antimicrobials acting on bacterial cell wall", s:0},
+    {t:"Rights and responsibilities re: confidentiality of lab results", s:1},
+    {t:"Confidentiality of laboratory reports", s:0},
+    {t:"Role of autonomy and shared responsibility in patient care", s:0},
+    {t:"Medico-legal consequences of a breach in confidentiality", s:0},
+    {t:"Confidentiality while communicating STD reports", s:0},
+    {t:"What is AETCOM and why it's essential for doctors", s:0}
+  ]}
+]},
+{ day:14, system:"ONCOLOGY & GENETICS", subjects:[
+  { name:"Pathology", src:"Robbins — Neoplasia + Genetic Disorders & Nutritional Diseases", color:"path", icon:"path", items:[
+    {t:"Chemical Carcinogens", s:1},
+    {t:"Characteristic features of a malignant neoplasm", s:1},
+    {t:"Role of Tumor Suppressor Genes in Neoplasia", s:1},
+    {t:"Definition and examples of Para-neoplastic syndromes", s:1},
+    {t:"Routes of Tumour Metastasis", s:1},
+    {t:"MCQs: guardian of the genome (TP53), tumor suppressor gene (Rb), CA-125 marker, medullary thyroid CA marker (Calcitonin), IHC purpose, discoverer of viral oncogenes, cancer cachexia mediator", s:2},
+    {t:"Genotype and features of Klinefelter Syndrome", s:3},
+    {t:"Down Syndrome — short notes; karyotype, features & complications", s:2},
+    {t:"Complications of Obesity", s:2},
+    {t:"Features of Vitamin D deficiency and toxicity", s:1},
+    {t:"MCQs: Trisomy 13 (Patau), Wernicke-Korsakoff deficiency (Thiamine), Klinefelter karyotype (47,XXY), Barr body absent in, Down syndrome neoplasm risk (AML), Turner syndrome karyotype case", s:0}
+  ]},
+  { name:"Pharmacology", src:"KD Tripathi — Chemotherapy of Neoplastic Diseases + Miscellaneous Drugs", color:"pharma", icon:"pharma", items:[
+    {t:"Monoclonal antibodies — short notes", s:1},
+    {t:"Classify immunosuppressants; management of organ transplant rejection", s:1},
+    {t:"Role of anti-proliferative agents in immunosuppression", s:1},
+    {t:"Clinical case: renal transplant on tacrolimus/MMF, acute rejection — drug to add (Anti-thymocyte globulin)", s:1},
+    {t:"Clinical case: post-menopausal ER+ breast CA post-mastectomy — adjuvant therapy, ADRs, alternative drugs", s:1},
+    {t:"MCQs: Busulfan complication (pulmonary fibrosis), Vincristine (peripheral neuritis), Methotrexate (DHFR inhibitor), Omalizumab (anti-IgE), Gemcitabine (pancreatic CA), Bevacizumab, Cyclosporine (marrow sparing), Choriocarcinoma (almost curable)", s:0},
+    {t:"Antioxidants — short notes; Vitamin C; Uses & ADRs of Vitamin K", s:1},
+    {t:"Enumerate chelating agents and their uses", s:1},
+    {t:"MCQs: antiseptic definition, chelating agent with 2 sulfa groups, Deferiprone target metal, Amanita phalloides poisoning, Psoralen A uses", s:0}
+  ]},
+  { name:"Microbiology", src:"Apurva Shastry — Zoonotic & Miscellaneous Helminthic", color:"micro", icon:"micro", items:[
+    {t:"Life cycle of Taenia solium", s:0},
+    {t:"Hydatid cyst", s:0},
+    {t:"Laboratory diagnosis of Ascaris lumbricoides", s:0},
+    {t:"Laboratory diagnosis of Hookworm infection", s:0}
+  ]}
+]},
+{ day:15, system:"FINAL REVISION MARATHON — Highest-Repeat Items, Speed Round", subjects:[
+  { name:"Pathology recall", src:"Highest-repeat items across all 14 days", color:"revision", icon:"revision", items:[
+    {t:"FAB classification of ALL", s:3},
+    {t:"Causes of Thrombocytopenia", s:3},
+    {t:"Genotype and features of Klinefelter Syndrome", s:3},
+    {t:"Hyperplasia vs hypertrophy — differences", s:2}
+  ]},
+  { name:"Pharmacology recall", src:"Highest-repeat items across all 14 days", color:"pharma", icon:"pharma", items:[
+    {t:"Clearance and First pass metabolism", s:3},
+    {t:"Post-exposure prophylaxis against rabies (cross-check with Micro)", s:3},
+    {t:"GTN routes EXCEPT / K-channel opener + NO donor", s:2},
+    {t:"Why ACE inhibitors used in CHF", s:2}
+  ]},
+  { name:"Microbiology — Top 10 High-Yield (from Examiner's list in your PDF)", src:"Apurva Shastry — highest-yield topics", color:"micro", icon:"micro", items:[
+    {t:"1. Pulmonary Tuberculosis", s:0},
+    {t:"2. Syphilis (genital ulcer disease)", s:0},
+    {t:"3. Hospital Acquired Infections (CAUTI, PPE donning/doffing)", s:0},
+    {t:"4. Cholera", s:0},
+    {t:"5. Typhoid / Enteric fever", s:0},
+    {t:"6. Gas gangrene", s:0},
+    {t:"7. Rabies", s:0},
+    {t:"8. Hepatitis B (markers, prophylaxis)", s:0},
+    {t:"9. HIV (testing strategies)", s:0},
+    {t:"10. Gonorrhea", s:0}
+  ]},
+  { name:"Evening mock — write full answers", src:"Pick at random, don't reread first — recall cold", color:"revision", icon:"revision", items:[
+    {t:"1 Pathology clinical case answered fully (diagnosis → pathogenesis → labs → management), under 8 min", s:0},
+    {t:"1 Pharmacology clinical case answered fully, under 8 min", s:0},
+    {t:"1 Microbiology clinical case answered fully, under 8 min", s:0}
+  ]}
+]}
+];
+
+/* ============ REVISION SCHEDULE (forgetting-curve layer) ============ */
+/* Day N topics -> Pass 1 revision on Day N+3, Pass 2 revision on Day N+7 (4 days after pass 1) */
+function buildRevisionSchedule(){
+  const schedule = [];
+  DAYS.forEach(d=>{
+    schedule.push({ sourceDay:d.day, pass:1, dueDay:d.day+3, system:d.system });
+    schedule.push({ sourceDay:d.day, pass:2, dueDay:d.day+7, system:d.system });
+  });
+  return schedule;
+}
+const REVISION_SCHEDULE = buildRevisionSchedule();
+
+function getTopStarItems(sourceDayNum, limit){
+  const dayObj = DAYS.find(d=> d.day===sourceDayNum);
+  if(!dayObj) return [];
+  let all = [];
+  dayObj.subjects.forEach(s=>{
+    s.items.forEach(it=>{ if(it.s>0) all.push({t:it.t, s:it.s}); });
+  });
+  all.sort((a,b)=> b.s-a.s);
+  return all.slice(0, limit||6);
+}
+
+/* ============ RENDER ============ */
+const dayContentEl = document.getElementById('dayContent');
+const pillStripEl = document.getElementById('pillStrip');
+let state = {};
+let currentDay = 1;
+
+function keyFor(day, si, ii){ return "d"+day+"-"+si+"-"+ii; }
+function revKeyFor(sourceDay, pass){ return "rev-"+sourceDay+"-"+pass; }
+
+function totalCounts(){
+  let total=0, checked=0;
+  DAYS.forEach(d=>{
+    d.subjects.forEach((s,si)=>{
+      s.items.forEach((it,ii)=>{
+        total++;
+        if(state[keyFor(d.day,si,ii)]) checked++;
+      });
+    });
+  });
+  return {total, checked};
+}
+
+function dayCounts(d){
+  let total=0, checked=0;
+  d.subjects.forEach((s,si)=>{
+    s.items.forEach((it,ii)=>{
+      total++;
+      if(state[keyFor(d.day,si,ii)]) checked++;
+    });
+  });
+  return {total, checked};
+}
+
+function revisionCounts(){
+  let total = REVISION_SCHEDULE.length, checked = 0;
+  REVISION_SCHEDULE.forEach(e=>{ if(state[revKeyFor(e.sourceDay, e.pass)]) checked++; });
+  return {total, checked};
+}
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderRevisionCard(entry){
+  const card = el('div','card card-revision');
+  const head = el('div','card-head');
+  const icon = el('div','card-icon');
+  icon.innerHTML = ICONS.revision;
+  const titles = el('div','card-titles');
+  const passLabel = entry.pass===1 ? 'Pass 1 · +3 days' : 'Pass 2 · +7 days';
+  titles.appendChild(el('div','card-title', 'Revise Day '+entry.sourceDay+' — '+passLabel));
+  titles.appendChild(el('div','card-sub', entry.system));
+  head.appendChild(icon);
+  head.appendChild(titles);
+  card.appendChild(head);
+
+  const list = el('ul','items');
+  const key = revKeyFor(entry.sourceDay, entry.pass);
+  const li = el('li','item');
+  const label = document.createElement('label');
+  const cb = document.createElement('input');
+  cb.type='checkbox';
+  cb.id = key;
+  cb.checked = !!state[key];
+  cb.addEventListener('change', ()=>{
+    state[key] = cb.checked;
+    persist();
+    refreshCounts();
+  });
+  const box = el('span','box');
+  box.innerHTML = ICONS.check;
+  const text = el('span','text','Mark this revision session done');
+  label.appendChild(cb);
+  label.appendChild(box);
+  label.appendChild(text);
+  li.appendChild(label);
+  list.appendChild(li);
+  card.appendChild(list);
+
+  const recall = el('div','recall-block');
+  recall.appendChild(el('div','recall-label','Quick recall — top-yield items from that day'));
+  const rl = el('ul','recall-list');
+  const topItems = getTopStarItems(entry.sourceDay, 6);
+  if(topItems.length === 0){
+    const rli = document.createElement('li');
+    rli.className = 'recall-item';
+    rli.textContent = 'Skim the full Day '+entry.sourceDay+' checklist for a refresher.';
+    rl.appendChild(rli);
+  } else {
+    topItems.forEach(it=>{
+      const rli = document.createElement('li');
+      rli.className = 'recall-item';
+      const rtext = document.createElement('span');
+      rtext.textContent = it.t;
+      const rstar = document.createElement('span');
+      rstar.className = 'stars';
+      rstar.textContent = '★'.repeat(it.s);
+      rli.appendChild(rtext);
+      rli.appendChild(rstar);
+      rl.appendChild(rli);
+    });
+  }
+  recall.appendChild(rl);
+  card.appendChild(recall);
+
+  return card;
+}
+
+function buildPillStrip(){
+  pillStripEl.innerHTML = '';
+  const dueDays = new Set(REVISION_SCHEDULE.filter(e=>e.dueDay<=15).map(e=>e.dueDay));
+  DAYS.forEach(d=>{
+    const btn = document.createElement('button');
+    btn.className = 'day-pill-btn' + (dueDays.has(d.day) ? ' has-rev' : '');
+    btn.dataset.day = d.day;
+    const pill = el('div','day-pill');
+    const fill = el('div','day-pill-fill');
+    pill.appendChild(fill);
+    const num = el('div','day-pill-num','D'+String(d.day).padStart(2,'0'));
+    btn.appendChild(pill);
+    btn.appendChild(num);
+    btn.addEventListener('click', ()=> showDay(d.day));
+    pillStripEl.appendChild(btn);
+  });
+}
+
+function updatePillStrip(){
+  DAYS.forEach(d=>{
+    const btn = pillStripEl.querySelector('[data-day="'+d.day+'"]');
+    if(!btn) return;
+    const {total, checked} = dayCounts(d);
+    const pct = total ? (checked/total*100) : 0;
+    btn.querySelector('.day-pill-fill').style.height = pct+'%';
+    btn.classList.toggle('active', d.day === currentDay);
+    btn.classList.toggle('done', total>0 && checked===total);
+  });
+}
+
+function buildDaySections(){
+  dayContentEl.innerHTML = '';
+  DAYS.forEach(d=>{
+    const section = el('section','day');
+    section.dataset.day = d.day;
+    section.hidden = true;
+
+    const heading = el('div','day-heading');
+    const prev = el('button','day-nav-btn','‹');
+    prev.addEventListener('click', ()=> showDay(Math.max(1,d.day-1)));
+    const headText = el('div','day-heading-text');
+    const numLabel = el('div','day-num-label','Day '+d.day+' of 15');
+    const sys = el('div','day-system', d.system);
+    headText.appendChild(numLabel);
+    headText.appendChild(sys);
+    const next = el('button','day-nav-btn','›');
+    next.addEventListener('click', ()=> showDay(Math.min(15,d.day+1)));
+    heading.appendChild(prev);
+    heading.appendChild(headText);
+    heading.appendChild(next);
+    section.appendChild(heading);
+
+    const progMini = el('div','day-progress-mini');
+    progMini.id = 'progmini-'+d.day;
+    section.appendChild(progMini);
+
+    const dueToday = REVISION_SCHEDULE.filter(e=> e.dueDay === d.day);
+    if(dueToday.length){
+      const revHeading = el('div','revision-heading','🔁 Revise today (spaced repetition)');
+      section.appendChild(revHeading);
+      dueToday.forEach(e=> section.appendChild(renderRevisionCard(e)));
+      section.appendChild(el('div','section-divider','New material for Day '+d.day));
+    }
+
+    d.subjects.forEach((subj, si)=>{
+      const card = el('div','card card-'+subj.color);
+      const head = el('div','card-head');
+      const icon = el('div','card-icon');
+      icon.innerHTML = ICONS[subj.icon] || ICONS.path;
+      const titles = el('div','card-titles');
+      titles.appendChild(el('div','card-title', subj.name));
+      titles.appendChild(el('div','card-sub', subj.src));
+      const count = el('div','card-count');
+      count.id = 'cardcount-'+d.day+'-'+si;
+      head.appendChild(icon);
+      head.appendChild(titles);
+      head.appendChild(count);
+      card.appendChild(head);
+
+      const list = el('ul','items');
+      subj.items.forEach((item, ii)=>{
+        const li = el('li','item');
+        const label = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = keyFor(d.day, si, ii);
+        cb.checked = !!state[cb.id];
+        cb.addEventListener('change', ()=>{
+          state[cb.id] = cb.checked;
+          persist();
+          refreshCounts();
+        });
+        const box = el('span','box');
+        box.innerHTML = ICONS.check;
+        const text = el('span','text', item.t);
+        label.appendChild(cb);
+        label.appendChild(box);
+        label.appendChild(text);
+        if(item.s > 0){
+          const stars = el('span','stars', '★'.repeat(item.s));
+          label.appendChild(stars);
+        }
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+      card.appendChild(list);
+      section.appendChild(card);
+    });
+
+    dayContentEl.appendChild(section);
+  });
+}
+
+function buildOverflowSection(){
+  const container = document.getElementById('overflowSection');
+  container.innerHTML = '';
+  const entries = REVISION_SCHEDULE.filter(e=> e.dueDay > 15).sort((a,b)=> a.dueDay-b.dueDay || a.sourceDay-b.sourceDay);
+  if(!entries.length) return;
+
+  const title = el('div','overflow-title','📅 Exam-week revision queue');
+  const sub = el('div','overflow-sub','These passes land after your 15-day course finishes. Slot them into your last revision days before the exam — always visible here regardless of which day you\'re viewing.');
+  container.appendChild(title);
+  container.appendChild(sub);
+
+  const byDue = {};
+  entries.forEach(e=>{ (byDue[e.dueDay] = byDue[e.dueDay] || []).push(e); });
+  Object.keys(byDue).map(Number).sort((a,b)=>a-b).forEach(dueDay=>{
+    const offset = dueDay - 15;
+    const groupHead = el('div','overflow-group-label', 'Exam-week Day +'+offset+' (i.e. Day '+dueDay+' of the schedule)');
+    container.appendChild(groupHead);
+    byDue[dueDay].forEach(e=> container.appendChild(renderRevisionCard(e)));
+  });
+}
+
+function refreshCounts(){
+  const {total, checked} = totalCounts();
+  document.getElementById('overallPct').textContent = checked+' / '+total;
+  document.getElementById('overallBar').style.width = (total? (checked/total*100):0)+'%';
+
+  const rc = revisionCounts();
+  document.getElementById('revStat').textContent = 'Revisions logged: '+rc.checked+' / '+rc.total;
+
+  DAYS.forEach(d=>{
+    const {total:dt, checked:dc} = dayCounts(d);
+    const pm = document.getElementById('progmini-'+d.day);
+    if(pm) pm.textContent = dc+'/'+dt+' done';
+    d.subjects.forEach((s,si)=>{
+      let ct=0, ck=0;
+      s.items.forEach((it,ii)=>{ ct++; if(state[keyFor(d.day,si,ii)]) ck++; });
+      const cc = document.getElementById('cardcount-'+d.day+'-'+si);
+      if(cc) cc.textContent = ck+'/'+ct;
+    });
+  });
+
+  updatePillStrip();
+}
+
+function showDay(n){
+  currentDay = n;
+  document.querySelectorAll('.day').forEach(sec=>{
+    sec.hidden = (parseInt(sec.dataset.day,10) !== n);
+  });
+  updatePillStrip();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+const LOCAL_KEY = 'mbbs15dayProgress';
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(LOCAL_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){
+    return {};
+  }
+}
+async function persist(){
+  try{
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('Storage error (localStorage may be disabled/full):', e);
+  }
+}
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('Reset all checked progress across all 15 days and all revision passes? This cannot be undone.')) return;
+  state = {};
+  await persist();
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb=> cb.checked=false);
+  refreshCounts();
+});
+
+(async function init(){
+  state = await loadState();
+  buildPillStrip();
+  buildDaySections();
+  buildOverflowSection();
+  showDay(1);
+  refreshCounts();
+})();
+</script>
+</body>
+</html>
